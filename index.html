@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
+<meta name="theme-color" content="#8fd8ff" />
+<title>小朋友遊戲</title>
+<meta name="robots" content="noindex" />
+<link rel="manifest" href="manifest.webmanifest" />
+<link rel="icon" type="image/png" href="icon-192.png" />
+<link rel="apple-touch-icon" href="icon-180.png" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-title" content="小朋友遊戲" />
+<script>
+/* 共用：聲音、螢幕常亮（要放在遊戲程式之前） */
+(function () {
+  /* iPhone 靜音模式也盡量出聲（舊版系統不支援就略過） */
+  try { if (navigator.audioSession) navigator.audioSession.type = "playback"; } catch (e) {}
+  /* 記住遊戲開的音效，切出去時暫停，回來再接上 */
+  var list = [], AC = window.AudioContext || window.webkitAudioContext;
+  if (AC) {
+    var Wrapped = function () { var c = new AC(); list.push(c); return c; };
+    window.AudioContext = window.webkitAudioContext = Wrapped;
+  }
+  function resume() { list.forEach(function (c) { if (c.state !== "running" && c.state !== "closed") c.resume().catch(function () {}); }); }
+  var lock = null, asking = false;
+  function keepAwake() {
+    if (!navigator.wakeLock || asking || (lock && !lock.released) || document.hidden) return;
+    asking = true;
+    navigator.wakeLock.request("screen").then(function (l) { lock = l; asking = false; }, function () { asking = false; });
+  }
+  ["pointerup", "touchend"].forEach(function (n) { window.addEventListener(n, function () { resume(); keepAwake(); }, true); });
+  document.addEventListener("visibilitychange", function () {
+    if (document.hidden) list.forEach(function (c) { if (c.state === "running") c.suspend().catch(function () {}); });
+    else { resume(); keepAwake(); }
+  });
+})();
+</script>
+
+<style>
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { height: 100%; margin: 0; }
+  body {
+    overflow: hidden; overscroll-behavior: none; touch-action: manipulation; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none;
+    font-family: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", system-ui, sans-serif; color: #5b3a22;
+    background: #bfe6c8 url(menu-bg.webp) center / cover no-repeat;
+  }
+  #menu { position: fixed; top: env(safe-area-inset-top, 0px); right: env(safe-area-inset-right, 0px); bottom: env(safe-area-inset-bottom, 0px); left: env(safe-area-inset-left, 0px); }
+  .card {
+    position: absolute; display: flex; flex-direction: column; align-items: center; justify-content: center; text-decoration: none; color: inherit;
+    border: 7px solid #fff; border-radius: 22%; box-shadow: 0 10px 26px rgba(70,50,20,.28);
+  }
+  .card:active { transform: scale(.94); }
+  .card img { width: 74%; height: 74%; object-fit: contain; pointer-events: none; }
+  .card span { font-weight: 900; line-height: 1.1; }
+  #help { position: fixed; right: calc(10px + env(safe-area-inset-right, 0px)); top: calc(10px + env(safe-area-inset-top, 0px)); padding: 8px 14px; border-radius: 99px;
+    background: rgba(255,255,255,.85); color: #7a5230; font-size: 14px; font-weight: 700; text-decoration: none; }
+  @media (display-mode: standalone), (display-mode: fullscreen) { #help { display: none; } }
+</style>
+</head>
+<body>
+<nav id="menu"><a class="card" href="coloring.html" style="background:#ffe08a"><img src="coloring.svg" alt=""><span>畫圖塗色</span></a><a class="card" href="bubbles.html" style="background:#a9e4ff"><img src="bubbles.svg" alt=""><span>點泡泡</span></a><a class="card" href="peekaboo.html" style="background:#ffc2d1"><img src="peekaboo.webp" alt=""><span>躲貓貓</span></a></nav>
+<a id="help" href="help.html">家長：加到主畫面</a>
+<script>
+(function () {
+  var menu = document.getElementById("menu"), cards = [].slice.call(menu.children);
+  /* 依畫面大小排出最大的方形按鈕，之後增加遊戲也會自動重排 */
+  function layout() {
+    var w = menu.clientWidth, h = menu.clientHeight, n = cards.length, best = { s: 0 };
+    var top = navigator.standalone || matchMedia("(display-mode: standalone), (display-mode: fullscreen)").matches ? 0 : 46;
+    h -= top;
+    for (var c = 1; c <= n; c++) {
+      var r = Math.ceil(n / c), s = Math.min(w / c, h / r) * .84;
+      if (s > best.s) best = { s: s, c: c, r: r };
+    }
+    var size = Math.min(best.s, 380), gap = size * .12;
+    cards.forEach(function (el, i) {
+      var row = Math.floor(i / best.c), inRow = Math.min(best.c, n - row * best.c), col = i % best.c;
+      el.style.width = el.style.height = size + "px";
+      el.style.left = (w / 2 + (col - (inRow - 1) / 2) * (size + gap) - size / 2) + "px";
+      el.style.top = (top + h / 2 + (row - (best.r - 1) / 2) * (size + gap) - size / 2) + "px";
+      el.querySelector("span").style.fontSize = size * .095 + "px";
+    });
+  }
+  layout(); addEventListener("resize", layout);
+  /* iPhone：不留上一頁紀錄，避免從螢幕邊緣滑動時跳出遊戲；安卓保留，返回鍵會回選單 */
+  var ios = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+  if (ios) cards.forEach(function (el) { el.addEventListener("click", function (e) { e.preventDefault(); location.replace(el.href); }); });
+  document.addEventListener("contextmenu", function (e) { e.preventDefault(); });
+  document.addEventListener("gesturestart", function (e) { e.preventDefault(); });
+  /* 離線功能；有新版時在選單頁自動換新 */
+  if ("serviceWorker" in navigator && location.protocol !== "file:") {
+    var had = !!navigator.serviceWorker.controller, done = false;
+    navigator.serviceWorker.addEventListener("controllerchange", function () { if (had && !done) { done = true; location.reload(); } });
+    navigator.serviceWorker.register("sw.js", { updateViaCache: "none" });
+    if (navigator.storage && navigator.storage.persist) navigator.storage.persist();
+  }
+})();
+</script>
+</body>
+</html>
