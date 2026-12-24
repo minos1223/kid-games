@@ -207,16 +207,40 @@
   .progress-note{font-size:12.5px;color:var(--muted);font-weight:700}
 
   /* celebration */
+  /* 結束畫面：布幕拉開，把她的畫裱框展出 */
   .celebrate{
-    position:absolute;inset:0;border-radius:28px;overflow:hidden;
-    background:rgba(255,255,255,.72);
-    display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;
-    line-height:1.25;text-align:center;padding:16px;z-index:5;
+    position:fixed;inset:0;overflow:hidden;z-index:60;line-height:1.25;text-align:center;
+    display:grid;grid-template-columns:1fr;justify-items:center;align-content:center;gap:1.6vh;
+    padding:calc(8vh + 14px + env(safe-area-inset-top,0px)) 14px calc(14px + env(safe-area-inset-bottom,0px));
+    background:radial-gradient(ellipse at 50% 40%,rgba(255,250,215,.95),rgba(255,236,190,.35) 45%,transparent 70%),repeating-linear-gradient(90deg,#f6cf9c 0 34px,#f2c48c 34px 68px);
   }
-  .celebrate .big-star{animation:starBounce .7s ease infinite alternate}
-  @keyframes starBounce{from{transform:scale(1) rotate(-4deg)}to{transform:scale(1.14) rotate(4deg)}}
-  .celebrate h2{margin:0;font-size:clamp(30px,8vw,44px);font-weight:900;color:#263238}
-  .celebrate p{margin:0;font-size:19px;font-weight:700;color:#546e7a}
+  .celebrate>*{position:relative;z-index:2}
+  .celebrate h2{margin:0;font-size:min(14vw,8vh,72px);font-weight:900;color:#ff4f86;-webkit-text-stroke:.16em #fff;paint-order:stroke fill;animation:starBounce .8s ease-in-out infinite alternate}
+  @keyframes starBounce{from{transform:scale(1) rotate(-2deg)}to{transform:scale(1.08) rotate(2deg)}}
+  .curtain{position:absolute;z-index:4;top:0;bottom:0;width:52%;pointer-events:none;background:repeating-linear-gradient(90deg,#e8475c 0 22px,#c9304a 22px 40px);box-shadow:0 0 18px rgba(90,10,30,.45);animation:openL 1.5s .35s cubic-bezier(.6,0,.3,1) both}
+  .curtain.left{left:0;border-radius:0 0 60px 0}
+  .curtain.right{right:0;border-radius:0 0 0 60px;animation-name:openR}
+  @keyframes openL{to{transform:translateX(calc(-100% + 3vw))}}
+  @keyframes openR{to{transform:translateX(calc(100% - 3vw))}}
+  .valance{position:absolute;z-index:5;top:0;left:0;right:0;height:calc(max(6.5vh,42px) + env(safe-area-inset-top,0px));pointer-events:none;background:radial-gradient(circle at 50% 0,#e8475c 68%,#ffd54f 69% 76%,transparent 77%) 50% 0/72px 100% repeat-x}
+  .frame{position:relative;padding:12px;border-radius:14px;background:linear-gradient(135deg,#ffe48a,#e2a52b 45%,#ffe9a0 60%,#cf8f1d);box-shadow:0 12px 26px rgba(100,60,10,.4),inset 0 0 0 3px rgba(120,70,10,.35);cursor:pointer;touch-action:manipulation}
+  .frame canvas{display:block;width:min(74vw,42vh,520px);height:auto;aspect-ratio:1;background:#fff;border-radius:4px;box-shadow:inset 0 0 0 2px rgba(0,0,0,.2)}
+  .celebrate p{margin:0;padding:4px 20px;border-radius:10px;background:#fff8e1;box-shadow:0 3px 8px rgba(100,60,10,.3);font-size:19px;font-weight:800;color:#6d4c1f}
+  .crayons{display:flex;justify-content:center;gap:min(2.4vw,14px);height:min(12vh,110px)}
+  .celebrate .crayons button{all:unset;cursor:pointer;height:100%;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+  .celebrate .crayons svg{width:auto;height:100%;display:block;animation:crayon .55s ease-in-out infinite alternate;transform-origin:50% 100%}
+  .crayons button:nth-child(even) svg{animation-delay:-.55s}
+  @keyframes crayon{from{transform:rotate(-7deg)}to{transform:rotate(7deg) translateY(-7%)}}
+  .splat{position:absolute;z-index:3;pointer-events:none}
+  .confetti-wrap{z-index:3 !important}
+  @media (orientation:landscape) and (max-height:620px){
+    .celebrate{grid-template-columns:auto auto;justify-content:center;align-items:center;column-gap:4vw;row-gap:1vh;padding-top:calc(6vh + 10px)}
+    .celebrate h2{font-size:13vh}
+    .frame{grid-row:1 / 5;grid-column:1}
+    .celebrate h2,.celebrate p,.crayons,.celebrate .row{grid-column:2}
+    .frame canvas{width:min(40vw,78vh)}
+    .crayons{height:20vh}
+  }
   .celebrate .row{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:6px}
   .celebrate button{
     height:72px;border:0;border-radius:999px;padding:0 24px;
@@ -228,8 +252,8 @@
   .celebrate button.secondary{background:#ffffff;color:#263238}
   .celebrate button:active{transform:scale(.95)}
   .confetti{position:absolute;top:-14px;width:11px;height:16px;border-radius:3px;pointer-events:none;animation:fall linear forwards}
-  @keyframes fall{to{transform:translateY(720px) rotate(560deg);opacity:.15}}
-  .confetti-wrap{position:absolute;inset:0;overflow:hidden;pointer-events:none}
+  @keyframes fall{to{transform:translateY(105vh) rotate(560deg);opacity:.15}}
+  .celebrate .confetti-wrap{position:absolute;inset:0;overflow:hidden;pointer-events:none}
 
   .toast{
     position:fixed;left:50%;bottom:calc(18px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));
@@ -281,7 +305,7 @@
     .now-color{height:32px}
   }
   @media (prefers-reduced-motion: reduce){
-    .paper canvas#stageCanvas.pop,.celebrate .big-star,.confetti{animation:none}
+    .paper canvas#stageCanvas.pop,.celebrate h2,.crayons svg,.confetti{animation:none}
     *{transition:none !important}
   }
 </style>
@@ -303,6 +327,22 @@
 
 <!-- ======== 填色 ======== -->
 <section id="play" aria-label="填色" hidden>
+  <div class="celebrate" id="celebrate" hidden>
+    <div class="confetti-wrap" id="confettiWrap"></div>
+    <div class="curtain left"></div><div class="curtain right"></div><div class="valance"></div>
+    <h2>太棒了！</h2>
+    <div class="frame" id="frame"><canvas id="frameCanvas" width="900" height="900" role="img" aria-label="完成的作品"></canvas></div>
+    <p id="celebrateText">完成囉！</p>
+    <div class="crayons" id="crayons"></div>
+    <div class="row">
+      <button type="button" id="celebrateNext">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5a1 1 0 0 1 1-1h5v7H4zM14 4h5a1 1 0 0 1 1 1v5h-6zM4 14h6v6H5a1 1 0 0 1-1-1zM14 14h6v5a1 1 0 0 1-1 1h-5z" fill="currentColor"/></svg>
+        換一張圖</button>
+      <button type="button" class="secondary" id="celebrateStay">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 20.5 L5 15 L9 19 Z" fill="#ffd9a8" stroke="#263238" stroke-width="1.6" stroke-linejoin="round"/><path d="M5 15 L15.5 4.5 a2.1 2.1 0 0 1 3 0 L19.5 5.5 a2.1 2.1 0 0 1 0 3 L9 19 Z" fill="#ff7043" stroke="#263238" stroke-width="1.6" stroke-linejoin="round"/></svg>
+        繼續塗</button>
+    </div>
+  </div>
   <div class="play-head">
     <button class="back-btn" id="backBtn" type="button" aria-label="換一張圖">
       <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5a1 1 0 0 1 1-1h5v7H4zM14 4h5a1 1 0 0 1 1 1v5h-6zM4 14h6v6H5a1 1 0 0 1-1-1zM14 14h6v5a1 1 0 0 1-1 1h-5z" fill="currentColor"/></svg>
@@ -325,25 +365,6 @@
           aria-label="填色圖，選好顏色後點區塊就會填滿"></canvas>
         <img id="stageLineImg" alt="" hidden />
         <div class="region-keys" id="regionKeys"></div>
-        <div class="celebrate" id="celebrate" hidden>
-          <div class="confetti-wrap" id="confettiWrap"></div>
-          <svg class="big-star" width="84" height="84" viewBox="0 0 100 100" aria-hidden="true">
-            <path d="M50 4 L62 36 L96 38 L69 59 L78 93 L50 73 L22 93 L31 59 L4 38 L38 36 Z"
-              fill="#ffd54f" stroke="#263238" stroke-width="5" stroke-linejoin="round"/>
-            <circle cx="41" cy="50" r="4" fill="#263238"/><circle cx="59" cy="50" r="4" fill="#263238"/>
-            <path d="M40 61 Q50 69 60 61" fill="none" stroke="#263238" stroke-width="4.5" stroke-linecap="round"/>
-          </svg>
-          <h2>太棒了！</h2>
-          <p id="celebrateText">完成囉！</p>
-          <div class="row">
-            <button type="button" id="celebrateNext">
-              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5a1 1 0 0 1 1-1h5v7H4zM14 4h5a1 1 0 0 1 1 1v5h-6zM4 14h6v6H5a1 1 0 0 1-1-1zM14 14h6v5a1 1 0 0 1-1 1h-5z" fill="currentColor"/></svg>
-              換一張圖</button>
-            <button type="button" class="secondary" id="celebrateStay">
-              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 20.5 L5 15 L9 19 Z" fill="#ffd9a8" stroke="#263238" stroke-width="1.6" stroke-linejoin="round"/><path d="M5 15 L15.5 4.5 a2.1 2.1 0 0 1 3 0 L19.5 5.5 a2.1 2.1 0 0 1 0 3 L9 19 Z" fill="#ff7043" stroke="#263238" stroke-width="1.6" stroke-linejoin="round"/></svg>
-              繼續塗</button>
-          </div>
-        </div>
       </div>
     </div>
 
@@ -761,12 +782,6 @@ function popSound(step){
   osc.connect(gain); gain.connect(ctx.destination);
   osc.start(); osc.stop(ctx.currentTime + 0.22);
 }
-function celebrateSound(){
-  [0, 2, 4].forEach(function(step, i){
-    setTimeout(function(){ popSound(step); }, i * 150);
-  });
-}
-
 /* ---------------- 選圖畫面 ---------------- */
 function buildPicker(){
   var grid = $("pickerGrid");
@@ -1052,26 +1067,83 @@ function checkComplete(){
   }
 }
 
+/* 結束畫面：用她塗過的顏色做蠟筆觀眾、顏料和彩紙 */
+var SPLAT = "M50 8C62 4 66 20 76 20C90 20 96 34 86 44C80 50 96 58 90 70C84 82 70 74 64 82C58 92 44 98 38 86C34 78 20 86 12 76C4 64 18 58 16 48C14 38 2 34 10 22C18 12 30 24 38 18C42 14 42 10 50 8Z";
+function usedColors(pic){
+  var state = states[pic.id], out = [];
+  Object.keys(state).forEach(function(k){ if(state[k] !== "#ffffff" && out.indexOf(state[k]) < 0) out.push(state[k]); });
+  return out;
+}
+function splat(x, y, color, size){
+  var el = document.createElement("div");
+  el.className = "splat";
+  el.style.cssText = "left:" + (x - size / 2) + "px;top:" + (y - size / 2) + "px;width:" + size + "px;height:" + size + "px";
+  el.innerHTML = '<svg viewBox="0 0 100 100"><path d="' + SPLAT + '" fill="' + color + '" stroke="#fff" stroke-width="4"/></svg>';
+  $("celebrate").appendChild(el);
+  var turn = "rotate(" + Math.random() * 360 + "deg)";
+  el.animate([{ transform: turn + " scale(0)", opacity: 1 }, { transform: turn + " scale(1.15)", opacity: 1, offset: .15 }, { transform: turn + " scale(1)", opacity: 1, offset: .7 }, { transform: turn + " scale(1)", opacity: 0 }], { duration: 1700, easing: "ease-out" }).onfinish = function(){ el.remove(); };
+}
+function buildCrayons(colors){
+  var box = $("crayons");
+  box.innerHTML = "";
+  colors.slice(0, 6).forEach(function(color, i){
+    var btn = document.createElement("button");
+    btn.type = "button";
+    btn.setAttribute("aria-label", "蠟筆");
+    btn.innerHTML = '<svg viewBox="0 0 50 120"><g stroke="#4a2c17" stroke-width="4" stroke-linejoin="round"><path d="M12 36L20 6H30L38 36Z" fill="' + color + '"/><rect x="5" y="34" width="40" height="82" rx="6" fill="' + color + '"/></g><path d="M7 48H43M7 102H43" stroke="#4a2c17" stroke-width="3"/><rect x="8" y="54" width="34" height="42" rx="8" fill="#fff" opacity=".88"/><circle cx="17" cy="70" r="3.6" fill="#4a2c17"/><circle cx="33" cy="70" r="3.6" fill="#4a2c17"/><path d="M18 80Q25 88 32 80" fill="none" stroke="#4a2c17" stroke-width="3" stroke-linecap="round"/></svg>';
+    btn.addEventListener("pointerdown", function(){      /* 每枝蠟筆一個音，可以敲著玩 */
+      var r = btn.getBoundingClientRect();
+      popSound(i);
+      splat(r.left + r.width / 2, r.top - 14, color, 74);
+      btn.animate([{ transform: "none" }, { transform: "translateY(-28%)" }, { transform: "none" }], { duration: 380, easing: "ease-out" });
+    });
+    box.appendChild(btn);
+  });
+}
+$("frame").addEventListener("pointerdown", function(ev){
+  var colors = usedColors(currentPic());
+  if(!colors.length) return;
+  popSound(Math.floor(Math.random() * 6));
+  splat(ev.clientX, ev.clientY, colors[Math.floor(Math.random() * colors.length)], 90 + Math.random() * 50);
+});
+
+var celebration = 0;
 function showCelebration(){
-  var pic = currentPic();
+  var pic = currentPic(), my = ++celebration, box = $("celebrate"), wrap = $("confettiWrap"), colors = usedColors(pic);
+  if(!colors.length) colors = COLORS.slice(0, 6).map(function(c){ return c.value; });
+  function later(ms, fn){ setTimeout(function(){ if(my === celebration && !box.hidden) fn(); }, ms); }
   $("celebrateText").textContent = pic.name + "完成囉！";
-  var box = $("celebrate");
-  box.hidden = false;
-  celebrateSound();
-  var wrap = $("confettiWrap");
+  var art = $("frameCanvas").getContext("2d");
+  art.clearRect(0, 0, SIZE, SIZE);
+  art.drawImage(stageCanvas, 0, 0, SIZE, SIZE);
+  buildCrayons(colors);
   wrap.innerHTML = "";
-  var confettiColors = COLORS.map(function(c){ return c.value; });
-  for(var i = 0; i < 42; i++){
-    var piece = document.createElement("span");
-    piece.className = "confetti";
-    piece.style.left = (Math.random() * 96) + "%";
-    piece.style.background = confettiColors[i % confettiColors.length];
-    piece.style.animationDuration = (1.6 + Math.random() * 1.6) + "s";
-    piece.style.animationDelay = (Math.random() * 0.7) + "s";
-    if(i % 3 === 0) piece.style.borderRadius = "50%";
-    wrap.appendChild(piece);
-  }
-  setTimeout(function(){ wrap.innerHTML = ""; }, 4200);
+  box.querySelectorAll(".splat").forEach(function(el){ el.remove(); });
+  box.hidden = false;
+  /* 布幕拉開後才放音樂和彩紙；按鈕最後才出現，避免連點誤按 */
+  popSound(0);
+  box.querySelector(".row").animate([{ transform: "scale(0)" }, { transform: "scale(1.1)", offset: .7 }, { transform: "scale(1)" }], { duration: 400, delay: 2600, fill: "backwards" });
+  later(1200, function(){
+    [0, 2, 4, 2, 4, 5].forEach(function(step, i){ later(i * 150, function(){ popSound(step); }); });
+    for(var i = 0; i < 60; i++){
+      var piece = document.createElement("span");
+      piece.className = "confetti";
+      piece.style.left = (Math.random() * 96) + "%";
+      piece.style.background = colors[i % colors.length];
+      piece.style.animationDuration = (2.2 + Math.random() * 2) + "s";
+      piece.style.animationDelay = (Math.random() * 1.6) + "s";
+      if(i % 3 === 0) piece.style.borderRadius = "50%";
+      wrap.appendChild(piece);
+    }
+    /* 顏料啪啪啪濺在畫框四周 */
+    for(var n = 0; n < 8; n++) (function(n){
+      later(150 + n * 170, function(){
+        var r = $("frame").getBoundingClientRect(), side = n % 4;
+        splat(side < 2 ? (side ? r.right : r.left) : r.left + r.width * Math.random(), side < 2 ? r.top + r.height * Math.random() : (side === 2 ? r.top : r.bottom), colors[n % colors.length], 60 + Math.random() * 50);
+      });
+    })(n);
+  });
+  later(6500, function(){ wrap.innerHTML = ""; });
 }
 
 /* ---------------- 調色盤 ---------------- */
