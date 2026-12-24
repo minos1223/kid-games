@@ -447,7 +447,7 @@
     later(1600, function () { busy = false; lastTouch = Date.now(); });
   }
 
-  /* ---------- 變蓬蓬：兩指撐開；一根手指點或摸也可以 ---------- */
+  /* ---------- 變蓬蓬：一定要兩指撐開；用點的只會抖一抖，並再示範一次 ---------- */
   function addFluff(v) {
     if (phase !== "fluff" || busy) return;
     fluff += v; body.style.transform = "scale(" + (1 + Math.min(fluff, 1) * .17) + ")";
@@ -583,7 +583,7 @@
   }
 
   /* ---------- 太久沒動：東西自己示範一次 ---------- */
-  var hintAnim = null;
+  var hintAnim = null, lastShow = 0;
   function stopHint() { if (hintAnim) { hintAnim.cancel(); hintAnim = null; } }
   function show(el, from, to, back) {
     var d = "translate(" + (to.x - from.x) + "px," + (to.y - from.y) + "px)", s = S * .09;
@@ -652,14 +652,14 @@
     if (phase === "scrub") { moveTool(p.x, p.y); scrub(local(old), local(p)); }
     else if (phase === "rinse") moveTool(p.x, p.y);
     else if (phase === "fluff") {
-      if (other) { var grow = Math.hypot(p.x - other.x, p.y - other.y) - Math.hypot(old.x - other.x, old.y - other.y); if (grow > 0) addFluff(grow / (S * .45)); }
-      else addFluff(step / (S * 3));
+      if (!other) return;
+      var grow = Math.hypot(p.x - other.x, p.y - other.y) - Math.hypot(old.x - other.x, old.y - other.y); if (grow > 0) addFluff(grow / (S * .45));
     }
   });
   function lift(e) {
     var p = pointers[e.pointerId]; if (!p) return;
     delete pointers[e.pointerId]; lastTouch = Date.now();
-    if (phase === "fluff" && !busy && !p.multi && p.move < 20) { tone(400 + fluff * 500, 700 + fluff * 600, 0, .14, .13); addFluff(.26); if (phase === "fluff") wiggle(faces.sad, 3); }
+    if (phase === "fluff" && !busy && !p.multi && p.move < 20) { tone(420, 520, 0, .12, .1); wiggle(faces.sad, 3); if (Date.now() - lastShow > 1600) { lastShow = Date.now(); hint(); } }
   }
   window.addEventListener("pointerup", lift); window.addEventListener("pointercancel", lift);
   document.addEventListener("pointerup", wake);
