@@ -114,7 +114,7 @@
   #pet { position: absolute; z-index: 15; transform-origin: 50% 98%; }
   #pet img { position: absolute; left: 0; top: 0; width: 100%; height: 100%; }
 
-  #fx { position: absolute; z-index: 70; top: 0; right: 0; bottom: 0; left: 0; overflow: hidden; pointer-events: none; }
+  #fx { position: absolute; z-index: 90; top: 0; right: 0; bottom: 0; left: 0; overflow: hidden; pointer-events: none; }
   #fx > * { position: absolute; }
   .bit { width: 22px; height: 22px; }
   .starbit { clip-path: polygon(50% 0,63% 35%,98% 35%,70% 57%,81% 91%,50% 70%,19% 91%,30% 57%,2% 35%,37% 35%); }
@@ -123,20 +123,42 @@
   .pic { width: 44px; height: 44px; }
   #big { position: absolute; z-index: 65; left: 50%; top: 50%; transform: translate(-50%, -50%); font-size: min(46vh, 46vw); color: #ff7a2f; -webkit-text-stroke: 14px #fff; paint-order: stroke fill; opacity: 0; pointer-events: none; }
 
+  /* 結束畫面：傍晚的派對，有煙火、氣球、彩旗 */
   #party {
-    position: absolute; z-index: 80; top: 0; right: 0; bottom: 0; left: 0; display: none;
-    flex-direction: column; align-items: center; justify-content: center; gap: 4vh; padding: 16px; background: radial-gradient(circle, #fff9e3, #ffe2a8);
+    position: absolute; z-index: 80; top: 0; right: 0; bottom: 0; left: 0; display: none; overflow: hidden;
+    flex-direction: column; align-items: center; justify-content: center; gap: 2.4vh; padding: calc(64px + env(safe-area-inset-top, 0px)) 16px 16px;
+    background: linear-gradient(#363a8c, #7a55b8 38%, #f58fae 72%, #ffcf8f);
   }
   #party.show { display: flex; }
-  #friends { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; max-width: 1000px; }
-  #friends button { width: min(38vw, 28vh); height: min(38vw, 28vh); animation: dance .9s ease-in-out infinite alternate; }
-  #friends button:nth-child(even) { animation-delay: -.9s; }
-  #friends img { width: 100%; height: 100%; }
-  @keyframes dance { from { transform: rotate(-6deg); } to { transform: rotate(6deg) translateY(-8px); } }
+  #party::after { content: ""; position: absolute; left: -20%; right: -20%; bottom: 0; height: 24%; border-radius: 50% 50% 0 0 / 70% 70% 0 0; background: #ffe6ad; }
+  #flags { position: absolute; top: 0; left: 0; width: 100%; height: min(17vh, 120px); }
+  #sky { position: absolute; top: 0; right: 0; bottom: 0; left: 0; z-index: 1; }
+  #cheer, #friends, #after { position: relative; z-index: 2; }
+  #cheer { display: flex; flex-direction: column; align-items: center; gap: 1vh; pointer-events: none; }
+  #cheer b { display: flex; font-size: min(12vh, 19vw); font-weight: 900; line-height: 1.1; -webkit-text-stroke: .16em #fff; paint-order: stroke fill; filter: drop-shadow(0 5px 6px rgba(50,20,80,.35)); }
+  #cheer b span { animation: bob 1s ease-in-out infinite alternate; }
+  #cheer b span:nth-child(1) { color: #ff4f86; } #cheer b span:nth-child(2) { color: #ff8a1f; animation-delay: -.35s; } #cheer b span:nth-child(3) { color: #2f9be8; animation-delay: -.7s; }
+  #won { display: flex; gap: 6px; }
+  #won img { width: min(12vw, 7.5vh); height: min(12vw, 7.5vh); filter: drop-shadow(0 3px 4px rgba(50,20,80,.35)); }
+  #friends { display: flex; flex-wrap: wrap; justify-content: center; gap: 2.5vh 10px; margin-top: 3vh; max-width: 1000px; pointer-events: none; }
+  #friends button { position: relative; width: min(37vw, 21vh); height: min(37vw, 21vh); pointer-events: auto; }
+  #friends .pal { position: absolute; top: 0; right: 0; bottom: 0; left: 0; transform-origin: 50% 100%; animation: jump 1.1s infinite; }
+  #friends .pal img { width: 100%; height: 100%; }
+  #friends .hat { position: absolute; width: 32%; height: 38%; transform-origin: 50% 100%; overflow: visible; }
+  @keyframes bob { from { transform: translateY(6%) rotate(-4deg); } to { transform: translateY(-8%) rotate(4deg); } }
+  @keyframes jump {
+    0%, 100% { transform: scale(1.05, .94); animation-timing-function: cubic-bezier(.2, .7, .4, 1); }
+    45% { transform: translateY(-17%) scale(.97, 1.04) rotate(var(--tilt)); animation-timing-function: cubic-bezier(.6, 0, .8, .4); }
+    85% { transform: none; }
+  }
+  .balloon { position: absolute; width: 66px; height: 118px; cursor: pointer; touch-action: none; }
+  .balloon svg { width: 100%; height: 100%; overflow: visible; animation: sway 1.7s ease-in-out infinite alternate; transform-origin: 50% 0; }
+  @keyframes sway { from { transform: rotate(-7deg) translateX(-7px); } to { transform: rotate(7deg) translateX(7px); } }
+  .spark { width: 11px; height: 11px; border-radius: 50%; }
   #after { display: flex; gap: 24px; }
-  #after button { width: 124px; height: 124px; border-radius: 50%; border: 6px solid #fff; background: #ff8c42; color: #fff; box-shadow: 0 8px 22px rgba(190,90,20,.35); display: flex; align-items: center; justify-content: center; }
+  #after button { width: min(124px, 14.5vh); height: min(124px, 14.5vh); border-radius: 50%; border: 6px solid #fff; background: #ff8c42; color: #fff; box-shadow: 0 8px 22px rgba(190,90,20,.35); display: flex; align-items: center; justify-content: center; }
   #after #other { background: #46b3e6; }
-  #after svg { width: 66px; height: 66px; }
+  #after svg { width: 54%; height: 54%; }
 
   @media (max-width: 560px) {
     #topbar { height: 76px; grid-template-columns: 60px 1fr 106px; padding: 8px calc(8px + env(safe-area-inset-right, 0px)) 8px 8px; }
@@ -155,8 +177,10 @@
     #stars { padding: 4px 12px; } #stars img { width: 34px; height: 34px; }
     .ctl { width: 46px; height: 46px; }
     #picker { padding: 66px 12px 10px; }
-    #party { gap: 10px; } #friends button { width: min(15vw, 38vh); height: min(15vw, 38vh); }
-    #after button { width: 88px; height: 88px; } #after svg { width: 46px; height: 46px; }
+    #party { gap: 6px; padding: 26px 12px 8px; } #flags { height: 44px; }
+    #cheer { flex-direction: row; gap: 18px; } #cheer b { font-size: 15vh; } #won img { width: 11vh; height: 11vh; }
+    #friends { margin-top: 7vh; } #friends button { width: min(17vw, 34vh); height: min(17vw, 34vh); }
+    #after button { width: 21vh; height: 21vh; border-width: 5px; }
   }
 </style>
 </head>
@@ -174,6 +198,9 @@
   </div>
   <div id="big" class="num"></div>
   <div id="party">
+    <svg id="flags" viewBox="0 0 100 20" preserveAspectRatio="none" aria-hidden="true"></svg>
+    <div id="sky"></div>
+    <div id="cheer"><b><span>好</span><span>棒</span><span>！</span></b><div id="won"></div></div>
     <div id="friends"></div>
     <div id="after">
       <button id="again" type="button" aria-label="再玩一次">
@@ -605,14 +632,82 @@
       later(1250, function () { round++; if (round < ROUNDS) startRound(); else showParty(); });
     });
   }
-  function showParty() {
-    token++; busy = true; adjust(); stage.innerHTML = ""; var f = $("friends"); f.innerHTML = "";
-    Object.keys(DATA.pets).forEach(function (k) {
-      var b = document.createElement("button"), im = img(DATA.pets[k].happy); b.type = "button"; b.setAttribute("aria-label", NAMES[k]); b.appendChild(im); f.appendChild(b);
-      b.addEventListener("pointerdown", function () { wake(); tone(500, 900, 0, .15, .12); var c = centerOf(b); burst(c.x, c.y, 10, 110); wiggle(im, 14); });
-    });
-    $("party").classList.add("show"); confetti(80); tune([523, 659, 784, 1047, 784, 1047, 1319, 1568], .14, .13);
+  /* ---------- 結束派對 ---------- */
+  var HATS = { rabbit: [50, 24, -4], bear: [50, 20, 5], cat: [48, 21, -5], dog: [53, 20, 4] };   /* 帽子底部中心的位置（%）與傾斜角度 */
+  function hat(k, i) {
+    var a = COLORS[(i * 2 + 1) % COLORS.length], b = COLORS[(i * 2) % COLORS.length], h = HATS[k];
+    return '<svg class="hat" viewBox="0 0 80 100" style="left:' + (h[0] - 16) + '%;top:' + (h[1] - 34) + '%;transform:rotate(' + h[2] + 'deg)"><path d="M40 14 L70 90 Q40 104 10 90 Z" fill="' + a + '" stroke="#5b3a22" stroke-width="6" stroke-linejoin="round"/><path d="M29 45 L55 55 M20 68 L64 80" stroke="#fff" stroke-width="8" stroke-linecap="round"/><circle cx="40" cy="14" r="12" fill="' + b + '" stroke="#5b3a22" stroke-width="5"/></svg>';
   }
+  function drawFlags() {                   /* 彩旗沿著下垂的繩子排 */
+    var out = "", n = 10;
+    for (var i = 0; i < n; i++) {
+      var a = i / n * 100 + 1, b = (i + 1) / n * 100 - 1, y = function (x) { return 1 + 7 * (1 - Math.pow((x % 50.001) / 25 - 1, 2)); };
+      out += '<path d="M' + a + " " + y(a) + " L" + b + " " + y(b) + " L" + (a + b) / 2 + " " + (y((a + b) / 2) + 9) + ' Z" fill="' + COLORS[i % COLORS.length] + '"/>';
+    }
+    $("flags").innerHTML = out;
+  }
+  function firework(x, y, size, quiet) {
+    var a = COLORS[int(0, 5)], b = COLORS[int(0, 5)];
+    for (var i = 0; i < 22; i++) {
+      var el = div("spark"), t = i / 22 * Math.PI * 2, d = size * (i % 2 ? 1 : .6), dx = Math.cos(t) * d, dy = Math.sin(t) * d, c = i % 2 ? a : b;
+      el.style.left = x - 5 + "px"; el.style.top = y - 5 + "px"; el.style.background = c; el.style.boxShadow = "0 0 10px 2px " + c;
+      fly(el, [{ transform: "scale(.3)", opacity: 1 }, { transform: "translate(" + dx + "px," + dy + "px) scale(1.2)", opacity: 1, offset: .55 }, { transform: "translate(" + dx * 1.1 + "px," + (dy * 1.1 + size * .35) + "px) scale(.2)", opacity: 0 }], { duration: rand(1000, 1300), easing: "cubic-bezier(.1,.7,.4,1)" });
+    }
+    if (!quiet) { tone(170, 60, 0, .28, .13); tone(1500, 2300, .08, .22, .025); }
+  }
+  function rocket(quiet) {                 /* 從地面升空再炸開 */
+    var v = view(), x = v.w * rand(.12, .88), y = v.h * rand(.1, .36), el = div("spark"), my = token;
+    el.style.left = x - 5 + "px"; el.style.top = v.h * .8 + "px"; el.style.background = "#fff3b0"; el.style.boxShadow = "0 0 12px 4px #ffd93d";
+    if (!quiet) tone(350, 1100, 0, .5, .025);
+    fly(el, [{ transform: "none" }, { transform: "translateY(" + (y - v.h * .8) + "px) scale(.6)" }], { duration: 600, easing: "ease-out" }, function () { if (my === token) firework(x, y, Math.min(v.w, v.h) * rand(.2, .3), quiet); });
+  }
+  function cannon(side) {                  /* 兩邊角落噴彩紙 */
+    var v = view();
+    for (var i = 0; i < 26; i++) {
+      var el = bit(i), dx = (side ? -1 : 1) * rand(.08, .62) * v.w, up = -rand(.45, .95) * v.h;
+      el.style.left = (side ? v.w - 14 : -8) + "px"; el.style.top = v.h * .92 + "px";
+      fly(el, [{ transform: "none", opacity: 1, easing: "cubic-bezier(.1,.7,.4,1)" }, { transform: "translate(" + dx * .8 + "px," + up + "px) rotate(300deg)", opacity: 1, offset: .35, easing: "ease-in" }, { transform: "translate(" + dx + "px," + v.h * .15 + "px) rotate(" + rand(500, 900) + "deg)", opacity: 1 }], { duration: rand(2200, 3400), delay: rand(0, 160), fill: "backwards" });
+    }
+    tone(240, 90, 0, .16, .12, "triangle");
+  }
+  function balloon() {                     /* 氣球往上飄，點了會破 */
+    var v = view(), el = div("balloon", $("sky")), c = COLORS[int(0, 5)], popped = false;
+    el.style.left = rand(.02, .98) * (v.w - 66) + "px"; el.style.top = v.h + "px";
+    el.innerHTML = '<svg viewBox="0 0 66 118"><path d="M33 80 Q24 96 33 116" fill="none" stroke="#fff" stroke-width="2.5"/><path d="M33 72 L26 83 H40 Z" fill="' + c + '"/><ellipse cx="33" cy="38" rx="30" ry="36" fill="' + c + '" stroke="#fff" stroke-width="3"/><ellipse cx="22" cy="24" rx="6" ry="10" fill="#fff" opacity=".65" transform="rotate(25 22 24)"/></svg>';
+    el.animate([{ transform: "none" }, { transform: "translateY(" + -(v.h + 130) + "px)" }], { duration: rand(7000, 10000), easing: "linear" }).onfinish = function () { el.remove(); };
+    el.addEventListener("pointerdown", function (e) {
+      e.preventDefault(); e.stopPropagation(); wake(); if (popped) return; popped = true;
+      burst(e.clientX, e.clientY, 12, 90); tone(900, 180, 0, .1, .16, "triangle"); tone(1100, 1700, .06, .16, .06); el.remove();
+    });
+  }
+  function repeat(first, gap, slow, fn) {  /* 開場 8 秒熱鬧，之後放慢，也不再自己出聲 */
+    var t0 = Date.now();
+    later(first, function step() { var calm = Date.now() - t0 > 8000; if (!document.hidden) fn(calm); later(calm ? slow : gap, step); });
+  }
+  function showParty() {
+    token++; busy = true; adjust(); stage.innerHTML = ""; $("sky").innerHTML = ""; var f = $("friends"), won = $("won"); f.innerHTML = won.innerHTML = "";
+    $("party").classList.add("show");
+    popIn($("cheer").firstChild);
+    for (var i = 0; i < ROUNDS; i++) (function (i) {
+      var s = img(DATA.star); won.appendChild(s); popIn(s, 500 + i * 170); later(500 + i * 170, function () { var c = centerOf(s); burst(c.x, c.y, 5, 45); });
+    })(i);
+    Object.keys(DATA.pets).forEach(function (k, i) {
+      var b = document.createElement("button"), pal = div("pal", b); b.type = "button"; b.setAttribute("aria-label", NAMES[k]);
+      pal.appendChild(img(DATA.pets[k].happy)); pal.insertAdjacentHTML("beforeend", hat(k, i));
+      pal.style.animationDelay = i * -.28 + "s"; pal.style.setProperty("--tilt", (i % 2 ? 6 : -6) + "deg"); f.appendChild(b);
+      anim(b, [{ transform: "translateY(90vh)" }, { transform: "translateY(-12%)", offset: .75 }, { transform: "none" }], 700, { delay: 250 + i * 160, fill: "backwards", easing: "ease-out" });
+      b.addEventListener("pointerdown", function (e) { e.stopPropagation(); wake(); tone(500, 900, 0, .15, .12); var c = centerOf(b); burst(c.x, c.y, 12, 120); wiggle(b, 12); });
+    });
+    popIn($("again"), 2000); popIn($("other"), 2150);      /* 晚一點才出現，先看完慶祝，也避免連點誤按 */
+    tune([523, 659, 784, 1047, 784, 1047, 1319, 1568], .14, .13); confetti(50);
+    [300, 900, 1500].forEach(function (ms, i) { later(ms, function () { cannon(i % 2); if (i === 2) cannon(0); }); });
+    repeat(700, 950, 2600, rocket); repeat(400, 800, 1700, balloon);
+  }
+  $("party").addEventListener("pointerdown", function (e) {      /* 點天空也會放煙火 */
+    if (e.target.closest("button")) return;
+    e.stopPropagation(); wake(); firework(e.clientX, e.clientY, 95);
+  });
+  drawFlags();
   function showPicker() {
     token++; busy = true; mode = null; stage.innerHTML = ""; $("party").classList.remove("show"); document.body.classList.add("picking"); $("bg").src = DATA.bg.count;
   }
