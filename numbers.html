@@ -68,7 +68,22 @@
     box-shadow: 0 4px 12px rgba(80,60,30,.22); display: flex; align-items: center; justify-content: center;
   }
   .ctl svg { width: 28px; height: 28px; }
-  body.picking #stars, body.picking #toPicker { visibility: hidden; }
+  body.picking #stars { visibility: hidden; }
+  body.picking #toPicker, body:not(.picking) #voiceBtn { display: none; }
+  .ctl.hold { background-image: linear-gradient(#ffd54f, #ffd54f); background-repeat: no-repeat; background-position: bottom; background-size: 100% 0%; }
+  .ctl.hold.holding { background-size: 100% 100%; transition: background-size .9s linear; }
+  #tip { position: absolute; z-index: 75; right: 14px; top: 74px; padding: 8px 16px; border-radius: 14px; background: rgba(70,50,30,.88); color: #fff; font-size: 16px; opacity: 0; transition: opacity .2s; pointer-events: none; }
+  #tip.show { opacity: 1; }
+
+  /* 大人用：選聲音 */
+  #voices { position: absolute; z-index: 90; top: 0; right: 0; bottom: 0; left: 0; display: none; align-items: center; justify-content: center; padding: 12px; background: rgba(60,45,25,.45); }
+  #voices.show { display: flex; }
+  #voices > div { width: min(560px, 100%); max-height: 100%; overflow-y: auto; touch-action: pan-y; padding: 18px 20px; border-radius: 24px; background: #fffdf6; box-shadow: 0 12px 40px rgba(50,35,15,.35); }
+  #voices h2 { margin: 0 0 4px; font-size: 22px; } #voices h3 { margin: 14px 0 8px; font-size: 17px; } #voices p { margin: 0; font-size: 15px; line-height: 1.5; }
+  #voices .opts { display: flex; flex-wrap: wrap; gap: 8px; }
+  #voices .opts button { min-height: 46px; padding: 6px 16px; border-radius: 14px; border: 3px solid #eadfc8; background: #fff; font-size: 17px; touch-action: manipulation; }
+  #voices .opts button[aria-pressed="true"] { border-color: #ff8c42; background: #ffeedd; font-weight: 900; }
+  #voiceOk { display: block; width: 100%; min-height: 54px; margin-top: 18px; border-radius: 16px; background: #ff8c42; color: #fff; font-size: 19px; font-weight: 900; touch-action: manipulation; }
 
   /* 選關 */
   #picker { position: absolute; z-index: 50; top: 0; right: 0; bottom: 0; left: 0; display: none; align-items: center; justify-content: center; gap: 3vw; padding: 96px 20px 20px; }
@@ -165,6 +180,9 @@
   <div id="topbar">
     <div id="stars" aria-label="進度"></div>
     <div id="controls">
+      <button class="ctl hold" id="voiceBtn" type="button" aria-label="大人選聲音（按住約一秒）">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16v11h-8l-4 4v-4H4z"/><path d="M8.5 9v3M12 8v5M15.5 9v3"/></svg>
+      </button>
       <button class="ctl" id="mute" type="button" aria-label="聲音開關"></button>
       <button class="ctl" id="toPicker" type="button" aria-label="選別的玩法"></button>
     </div>
@@ -180,6 +198,14 @@
     </div>
   </div>
   <div id="fx"></div>
+  <div id="tip">大人請按住一秒</div>
+  <div id="voices" role="dialog" aria-label="選聲音"><div>
+    <h2>選聲音</h2><p id="voiceNote"></p>
+    <h3>聲音</h3><div class="opts" id="optVoice"></div>
+    <h3>高低</h3><div class="opts" id="optPitch"></div>
+    <h3>快慢</h3><div class="opts" id="optRate"></div>
+    <button id="voiceOk" type="button">好了</button>
+  </div></div>
 </div>
 
 <script>
@@ -252,27 +278,33 @@
   function tune(notes, step, vol) { notes.forEach(function (f, i) { tone(f, f, i * step, .4, vol); }); }
   function countTone(n) { var f = 392 * Math.pow(2, [0, 0, 2, 4, 5, 7, 9, 11, 12, 14, 16][n] / 12); tone(f, f, 0, .22, .1); }
   function nope() { tone(330, 262, 0, .22, .09, "triangle"); }
-  /* 只用國語語音；裝置沒有就只播音效 */
+  /* 只用國語語音；裝置沒有就只播音效。優先挑女聲，避開 iPhone 內建的機器音（Eddy 等）和男聲 */
+  var NICE = /mei-?jia|美佳|hanhan|yating|hsiao|ting-?ting|婷婷|google/i, ODD = /eloquence|eddy|reed|rocko|grandpa|grandma|flo\b|sandy|shelley|zhiwei|yunjhe|kangkang|yunyang|yunxi/i;
+  var voices = [], pref = { voice: "", pitch: 1.15, rate: 1 };
+  try { Object.assign(pref, JSON.parse(localStorage.getItem("numbers-voice"))); } catch (e) {}
   function findVoice() {
     if (!TTS) return;
-    var all = TTS.getVoices(), best = -1; voice = null;
-    all.forEach(function (v) {
-      var l = v.lang.replace("_", "-").toLowerCase(), s = -1;
-      if (/^zh-(hant-)?tw|^cmn-hant-tw/.test(l)) s = 4; else if (/^zh$|^zh-(hans-)?cn|^cmn/.test(l)) s = 0;
-      if (s >= 0 && v.localService) s += 2;
-      if (s > best) { best = s; voice = v; }
+    var list = [];
+    TTS.getVoices().forEach(function (v) {
+      var l = v.lang.replace("_", "-").toLowerCase(), id = v.name + " " + v.voiceURI, tw = /^zh-(hant-)?tw|^cmn-hant-tw/.test(l);
+      if (!tw && !/^zh$|^zh-(hans-)?cn|^cmn/.test(l)) return;
+      list.push({ v: v, tw: tw, s: (tw ? 4 : 0) + (v.localService ? 2 : 0) + (ODD.test(id) ? -2.9 : NICE.test(id) ? 1 : 0) });
     });
+    voices = list.sort(function (a, b) { return b.s - a.s; });
+    var mine = voices.filter(function (x) { return x.v.voiceURI === pref.voice; })[0] || voices[0];
+    voice = mine ? mine.v : null;
   }
   if (TTS) { findVoice(); if (TTS.addEventListener) TTS.addEventListener("voiceschanged", findVoice); }
   function utter(text, vol) {
     var u = new SpeechSynthesisUtterance(text); u.lang = "zh-TW"; if (voice) { u.voice = voice; u.lang = voice.lang; }
-    u.rate = .92; u.pitch = 1.15; u.volume = vol; TTS.speak(u);
+    u.rate = pref.rate; u.pitch = pref.pitch; u.volume = vol; TTS.speak(u);
   }
   function hush() { clearTimeout(sayTimer); if (TTS) TTS.cancel(); }
   var spoken = [];
   function say(text) {
     spoken.push(text); if (spoken.length > 30) spoken.shift();
     if (!TTS || muted || document.hidden || !unlocked) return;
+    if (!voice) findVoice();
     if (!voice && TTS.getVoices().length) return;
     if (voice && !voice.localService && !navigator.onLine) return;
     clearTimeout(sayTimer);
@@ -282,6 +314,38 @@
   function unlock() { wake(); if (!unlocked && TTS) { unlocked = true; if (!TTS.speaking) utter(" ", 0); } }
   document.addEventListener("click", unlock, true); document.addEventListener("pointerup", unlock, true);
   document.addEventListener("visibilitychange", function () { if (document.hidden) hush(); });
+
+  /* 大人用的選聲音面板：點一個就馬上試聽，選好記在這台裝置 */
+  var SAMPLE = "一、二、三，三顆草莓";
+  function drawVoices() {
+    findVoice();
+    function row(id, list, now, pick) {
+      $(id).innerHTML = "";
+      list.forEach(function (o) {
+        var b = document.createElement("button"); b.type = "button"; b.textContent = o[0]; b.setAttribute("aria-pressed", String(o[1] === now)); $(id).appendChild(b);
+        b.addEventListener("click", function () {
+          pick(o[1]); try { localStorage.setItem("numbers-voice", JSON.stringify(pref)); } catch (e) {}
+          if (muted) { muted = false; drawMute(); } drawVoices(); say(SAMPLE);
+        });
+      });
+    }
+    var usable = voices.filter(function (x) { return x.v.localService; }); if (!usable.length) usable = voices;
+    row("optVoice", usable.slice(0, 12).map(function (x, i) { return ["聲音 " + (i + 1) + (x.tw ? "（台灣）" : "（大陸）"), x.v.voiceURI]; }), voice && voice.voiceURI, function (v) { pref.voice = v; });
+    if (!usable.length) $("optVoice").innerHTML = "<p>由手機決定，請用下面兩項調整。</p>";
+    row("optPitch", [["低", .9], ["中", 1.15], ["高", 1.45], ["最高", 1.8]], pref.pitch, function (v) { pref.pitch = v; });
+    row("optRate", [["慢", .85], ["中", 1], ["快", 1.2]], pref.rate, function (v) { pref.rate = v; });
+    $("voiceNote").textContent = TTS ? "點一個就會試聽，選好會記在這台裝置。" : "這台裝置不支援唸數字，只有音效。";
+  }
+  (function () {
+    var b = $("voiceBtn"), timer = null, tip = null;
+    function stop() { clearTimeout(timer); timer = null; b.classList.remove("holding"); }
+    function open() { drawVoices(); $("voices").classList.add("show"); }
+    b.addEventListener("pointerdown", function () { stop(); b.classList.add("holding"); timer = setTimeout(function () { stop(); open(); }, 900); });
+    b.addEventListener("pointerup", function () { if (timer) { $("tip").classList.add("show"); clearTimeout(tip); tip = setTimeout(function () { $("tip").classList.remove("show"); }, 1800); } });
+    ["pointerup", "pointercancel", "pointerleave"].forEach(function (n) { b.addEventListener(n, stop); });
+    b.addEventListener("click", function (e) { if (e.detail === 0) open(); });
+    $("voiceOk").addEventListener("click", function () { hush(); $("voices").classList.remove("show"); });
+  })();
 
   /* ---------- 特效 ---------- */
   function anim(el, frames, ms, opt) { return el.animate(frames, Object.assign({ duration: ms, easing: "ease-in-out" }, opt || {})); }
@@ -678,7 +742,7 @@
   window.addEventListener("pointermove", function (e) { if (mode === "match" && G) { if (G.drags[e.pointerId]) touched(); if (!busy) matchMove(e); } });
   ["pointerup", "pointercancel"].forEach(function (n) { window.addEventListener(n, function (e) { if (mode === "match" && G) matchUp(e); }); });
   scene.addEventListener("pointerdown", function (e) { if (!e.target.closest("button,.card,.thing") && mode) { wake(); ripple(e.clientX, e.clientY); tone(rand(880, 1300), 1500, 0, .16, .04); } });
-  ["touchmove", "gesturestart"].forEach(function (n) { document.addEventListener(n, function (e) { e.preventDefault(); }, { passive: false }); });
+  ["touchmove", "gesturestart"].forEach(function (n) { document.addEventListener(n, function (e) { if (!e.target.closest("#voices")) e.preventDefault(); }, { passive: false }); });
   ["contextmenu", "dblclick"].forEach(function (n) { document.addEventListener(n, function (e) { e.preventDefault(); }); });
   window.addEventListener("resize", function () { if (mode && G && stage.childNodes.length) MODES[mode].layout(); });
 
