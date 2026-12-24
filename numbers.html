@@ -310,24 +310,24 @@
     anim($("big"), [{ transform: "translate(-50%,-50%) scale(.2)", opacity: 0 }, { transform: "translate(-50%,-50%) scale(1.1)", opacity: 1, offset: .2 }, { transform: "translate(-50%,-50%) scale(1)", opacity: 1, offset: .75 }, { transform: "translate(-50%,-50%) scale(1.2)", opacity: 0 }], 1500);
   }
 
-  /* 小手依序走過各點；press 的點會按一下並執行 fn。碰到畫面就消失 */
+  /* 小手（半透明，SEE 是濃淡）依序走過各點；press 的點會按一下並執行 fn。碰到畫面就消失 */
   var hands = [];
   function stopHand() { hands.splice(0).forEach(function (h) { h.timers.forEach(clearTimeout); h.els.forEach(function (e) { e.remove(); }); }); }
   function showHand(stops) {
     stopHand();
-    var el = document.createElement("div"), h = { els: [el], timers: [] }, frames = [], total = 0, t = 0;
+    var el = document.createElement("div"), h = { els: [el], timers: [] }, SEE = .6, frames = [], total = 0, t = 0;
     function at(p, scale) { return "translate(" + p.x + "px," + p.y + "px) translate(calc(-1 * var(--tx)), calc(-1 * var(--ty))) scale(" + scale + ")"; }
     el.className = "hand"; document.body.appendChild(el); hands.push(h);
     stops.forEach(function (p) { total += p.press ? 1150 : 900; }); total += 350;
     frames.push({ transform: at({ x: stops[0].x + 30, y: stops[0].y + 60 }, 1), opacity: 0, offset: 0 });
     stops.forEach(function (p) {
-      frames.push({ transform: at(p, 1.08), opacity: 1, offset: (t + 600) / total });
+      frames.push({ transform: at(p, 1.08), opacity: SEE, offset: (t + 600) / total });
       if (p.press) {
-        frames.push({ transform: at(p, .86), opacity: 1, offset: (t + 760) / total }, { transform: at(p, 1.04), opacity: 1, offset: (t + 940) / total });
+        frames.push({ transform: at(p, .86), opacity: SEE, offset: (t + 760) / total }, { transform: at(p, 1.04), opacity: SEE, offset: (t + 940) / total });
         h.timers.push(setTimeout(function () { p.press(h); }, t + 760));
       }
       t += p.press ? 1150 : 900;
-      frames.push({ transform: at(p, 1.04), opacity: 1, offset: t / total });
+      frames.push({ transform: at(p, 1.04), opacity: SEE, offset: t / total });
     });
     frames.push({ transform: at(stops[stops.length - 1], 1), opacity: 0, offset: 1 });
     el.animate(frames, { duration: total, easing: "ease-in-out" });
