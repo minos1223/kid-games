@@ -255,10 +255,6 @@
   @keyframes fall{to{transform:translateY(105vh) rotate(560deg);opacity:.15}}
   .celebrate .confetti-wrap{position:absolute;inset:0;overflow:hidden;pointer-events:none}
 
-  /* 示範用的小手：--tx、--ty 是指尖在圖上的位置，換圖時要一起改 */
-  .hand { --tx: 36%; --ty: 4%; position: fixed; left: 0; top: 0; width: 88px; height: 88px; margin: 0; z-index: 58; pointer-events: none; background: url(hand.webp) center / contain no-repeat; transform-origin: var(--tx) var(--ty); filter: drop-shadow(0 4px 5px rgba(60,40,20,.35)); }
-  .ghost-dot{position:fixed;z-index:57;border-radius:50%;pointer-events:none;border:3px solid #fff}
-
   .toast{
     position:fixed;left:50%;bottom:calc(18px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));
     transform:translateX(-50%) translateY(16px);background:#263238;color:#fff;
@@ -1347,77 +1343,6 @@ $("saveBtn").addEventListener("click", function(){
     toast("存圖失敗，可以用截圖保存喔");
   }
 });
-
-/* ---------------- 太久沒動：小手示範「選顏色 → 點圖案」 ---------------- */
-/* 小手（半透明，SEE 是濃淡）依序走過各點；press 的點會按一下並執行 fn。碰到畫面就消失 */
-var hands = [];
-function stopHand() { hands.splice(0).forEach(function (h) { h.timers.forEach(clearTimeout); h.els.forEach(function (e) { e.remove(); }); }); }
-function showHand(stops) {
-  stopHand();
-  var el = document.createElement("div"), h = { els: [el], timers: [] }, SEE = .6, frames = [], total = 0, t = 0;
-  function at(p, scale) { return "translate(" + p.x + "px," + p.y + "px) translate(calc(-1 * var(--tx)), calc(-1 * var(--ty))) scale(" + scale + ")"; }
-  el.className = "hand"; document.body.appendChild(el); hands.push(h);
-  stops.forEach(function (p) { total += p.press ? 1150 : 900; }); total += 350;
-  frames.push({ transform: at({ x: stops[0].x + 30, y: stops[0].y + 60 }, 1), opacity: 0, offset: 0 });
-  stops.forEach(function (p) {
-    frames.push({ transform: at(p, 1.08), opacity: SEE, offset: (t + 600) / total });
-    if (p.press) {
-      frames.push({ transform: at(p, .86), opacity: SEE, offset: (t + 760) / total }, { transform: at(p, 1.04), opacity: SEE, offset: (t + 940) / total });
-      h.timers.push(setTimeout(function () { p.press(h); }, t + 760));
-    }
-    t += p.press ? 1150 : 900;
-    frames.push({ transform: at(p, 1.04), opacity: SEE, offset: t / total });
-  });
-  frames.push({ transform: at(stops[stops.length - 1], 1), opacity: 0, offset: 1 });
-  el.animate(frames, { duration: total, easing: "ease-in-out" });
-  h.timers.push(setTimeout(function () { if (hands[0] === h) stopHand(); }, total));
-}
-/* 這個區塊裡離邊線最遠的點，小手才會點在正中間 */
-function regionSpot(pic, label){
-  var best = null, bestR = 0;
-  for(var y = 15; y < SIZE; y += 15) for(var x = 15; x < SIZE; x += 15){
-    if(pic.labels[y * SIZE + x] !== label) continue;
-    var r = 0, ok = true;
-    while(ok && r < 200){
-      r += 8;
-      for(var a = 0; a < 8 && ok; a++){
-        var xx = Math.round(x + Math.cos(a * Math.PI / 4) * r), yy = Math.round(y + Math.sin(a * Math.PI / 4) * r);
-        ok = xx >= 0 && yy >= 0 && xx < SIZE && yy < SIZE && pic.labels[yy * SIZE + xx] === label;
-      }
-    }
-    if(r > bestR){ bestR = r; best = { x:x, y:y }; }
-  }
-  return best;
-}
-function handDemo(){
-  var pic = currentPic(), state = states[pic.id], label = 0;
-  if(!pic.labels) return;
-  pic.groups.forEach(function(g, i){ if(!label && g.required && (!state[g.key] || state[g.key] === "#ffffff")) label = i + 1; });
-  var spot = label && regionSpot(pic, label);
-  if(!spot) return;
-  var swatches = document.querySelectorAll(".swatch"), n = Math.floor(Math.random() * swatches.length);
-  var s = swatches[n].getBoundingClientRect(), r = stageCanvas.getBoundingClientRect();
-  var to = { x:r.left + spot.x / SIZE * r.width, y:r.top + spot.y / SIZE * r.height };
-  /* 顏色圓點只是示範，過一下就消失，不會真的塗上去 */
-  showHand([
-    { x:s.left + s.width / 2, y:s.top + s.height / 2, press:function(){ swatches[n].animate([{ transform:"none" }, { transform:"scale(1.25)" }, { transform:"none" }], { duration:450 }); } },
-    { x:to.x, y:to.y, press:function(h){
-      var dot = document.createElement("div"); dot.className = "ghost-dot";
-      dot.style.cssText = "width:64px;height:64px;left:" + (to.x - 32) + "px;top:" + (to.y - 32) + "px;background:" + COLORS[n].value;
-      document.body.appendChild(dot); h.els.push(dot);
-      dot.animate([{ transform:"scale(0)", opacity:1 }, { transform:"scale(1)", opacity:.9, offset:.3 }, { transform:"scale(1.1)", opacity:0 }], { duration:900, fill:"forwards" });
-    } }
-  ]);
-}
-var lastTouch = Date.now(), wasPlaying = false;
-document.addEventListener("pointerdown", function(){ lastTouch = Date.now(); stopHand(); }, true);
-setInterval(function(){
-  var playing = !playEl.hidden && $("celebrate").hidden && !document.hidden;
-  if(playing !== wasPlaying){ wasPlaying = playing; lastTouch = Date.now(); stopHand(); }
-  if(!playing) return;
-  /* 還沒塗過：5 秒就示範；已經會塗了：停久一點才提醒 */
-  if(Date.now() - lastTouch > (filledCount(currentPic()) ? 15000 : 5000)){ handDemo(); lastTouch = Date.now(); }
-}, 500);
 
 /* ---------------- 小提示 ---------------- */
 var toastTimer = null;

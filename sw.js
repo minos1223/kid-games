@@ -1,5 +1,5 @@
 /* 離線功能：第一次連網時把所有檔案存起來，之後沒網路也能玩 */
-var PREFIX = "kid-games-", CACHE = PREFIX + "ae50fdf0ec", FILES = ["./", "bubbles.html", "bubbles.svg", "care.html", "care.webp", "coloring.html", "coloring.svg", "hand.webp", "help.html", "icon-180.png", "icon-192.png", "icon-512.png", "index.html", "manifest.webmanifest", "menu-bg.webp", "numbers.html", "numbers.webp", "peekaboo.html", "peekaboo.webp"];
+var PREFIX = "kid-games-", CACHE = PREFIX + "0fc7b7568f", FILES = ["./", "bubbles.html", "bubbles.svg", "care.html", "care.webp", "coloring.html", "coloring.svg", "help.html", "icon-180.png", "icon-192.png", "icon-512.png", "index.html", "manifest.webmanifest", "menu-bg.webp", "numbers.html", "numbers.webp", "peekaboo.html", "peekaboo.webp"];
 self.addEventListener("install", function (e) {
   e.waitUntil(caches.open(CACHE).then(function (c) {
     return c.addAll(FILES.map(function (f) { return new Request(f, { cache: "reload" }); }));
