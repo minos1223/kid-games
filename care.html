@@ -536,19 +536,21 @@
   /* ---------- 餵食 ---------- */
   function clearFoods() { foods.forEach(function (f) { f.el.remove(); }); foods = []; }
   function buildFoods() {
+    foodHints = 0;
     foods = shuffle(P.foods).map(function (name, i) {
       var f = { el: document.createElement("div"), i: i, done: false };
       f.el.className = "food"; f.el.appendChild(img(DATA.foods[name])); $("stage").appendChild(f.el);
       placeFood(f);
       anim(f.el, [{ transform: "scale(0)" }, { transform: "scale(1.2)" }, { transform: "scale(1)" }], 400, { delay: i * 130, fill: "backwards" });
       later(i * 130, function () { tone(500 + i * 130, 760 + i * 130, 0, .12, .1); });
-      f.el.addEventListener("pointerdown", function (e) {
-        e.preventDefault(); e.stopPropagation(); wake(); lastTouch = Date.now(); stopHint();
+      f.grab = function (e) {
+        e.preventDefault(); e.stopPropagation(); wake(); lastTouch = Date.now(); stopHint(); foodHints = 0;
         if (f.done || f.held !== undefined) return;
         f.held = e.pointerId; f.sx = f.px = e.clientX; f.sy = f.py = e.clientY;
         try { f.el.setPointerCapture(e.pointerId); } catch (_) {}
         f.el.classList.remove("back"); f.el.classList.add("held"); tone(600, 800, 0, .08, .08);
-      });
+      };
+      f.el.addEventListener("pointerdown", f.grab);
       f.el.addEventListener("pointermove", function (e) {
         if (f.held !== e.pointerId || f.done) return;
         lastTouch = Date.now();
@@ -684,7 +686,7 @@
   }
 
   /* ---------- 太久沒動：該點的東西發光、跳一跳 ---------- */
-  var hintAnim = null, lastShow = 0;
+  var hintAnim = null, lastShow = 0, foodHints = 0;
   function stopHint() { if (hintAnim) { hintAnim.cancel(); hintAnim = null; } }
   function glow(el, p) {
     var on = "drop-shadow(0 0 " + S * .035 + "px #ffc21a) drop-shadow(0 0 " + S * .02 + "px #ffe27a)", off = "drop-shadow(0 0 0 rgba(255,194,26,0)) drop-shadow(0 0 0 rgba(255,226,122,0))";
@@ -694,7 +696,11 @@
   function hint() {
     if (phase === "arrive") { var c = screen(.5, .6); ripple(c.x, c.y); sadVoice(); }
     else if (toolKind) glow(tool, toolPos);
-    else if (phase === "feed" && !eating) { var d = foods.filter(function (f) { return !f.done && f.held === undefined; })[0]; if (d) glow(d.el, d); }
+    else if (phase === "feed" && !eating) { var d = foods.filter(function (f) { return !f.done && f.held === undefined; })[0]; if (!d) return;
+      if (foodHints++ % 2 === 0) { glow(d.el, d); return; }          /* 先原地發光；再沒動，食物就飛到嘴邊再回來 */
+      var m = mouthAt(), to = "translate(" + (m.x - d.x) + "px," + (m.y - d.y) + "px)"; stopHint();
+      hintAnim = anim(d.el, [{ transform: "none" }, { transform: to, offset: .45 }, { transform: to, offset: .65 }, { transform: "none" }], 2000);
+    }
   }
   function idle() {
     later(1000, function () {
@@ -725,7 +731,12 @@
   /* ---------- 觸控 ---------- */
   scene.addEventListener("pointerdown", function (e) {
     if (e.target.closest("button,.food")) return;
-    wake(); lastTouch = Date.now(); stopHint();
+    wake(); lastTouch = Date.now(); stopHint(); foodHints = 0;
+    if (phase === "feed" && !busy) {         /* 點在食物旁邊，或食物飛出去示範時點原位，也算點到它 */
+      var best = null, near = Infinity;
+      foods.forEach(function (f) { var d = Math.hypot(e.clientX - f.x, e.clientY - f.y); if (!f.done && f.held === undefined && d < f.size * .7 && d < near) { near = d; best = f; } });
+      if (best) { best.grab(e); return; }
+    }
     var p = { x: e.clientX, y: e.clientY, sx: e.clientX, sy: e.clientY, move: 0, phase: busy ? "" : phase }; pointers[e.pointerId] = p;
     if (busy) return;
     var q = local(p), on = q.x > .05 && q.x < .95 && q.y > .15 && q.y < 1.05;
