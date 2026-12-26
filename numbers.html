@@ -227,7 +227,7 @@
 
   var $ = function (id) { return document.getElementById(id); };
   var scene = $("scene"), stage = $("stage"), fx = $("fx");
-  var token = 0, busy = true, mode = null, round = 0, misses = 0, lastTouch = Date.now(), G = null, recent = [];
+  var token = 0, busy = true, mode = null, round = 0, misses = 0, hints = 0, lastTouch = Date.now(), G = null, recent = [];
 
   function rand(a, b) { return a + Math.random() * (b - a); }
   function int(a, b) { return Math.floor(rand(a, b + 1)); }
@@ -567,7 +567,12 @@
     },
     hint: function () {
       var f = G.foods.filter(function (f) { return !f.done && f.held === undefined && f.key === G.key; })[0]; if (!f) return;
-      var on = "drop-shadow(0 0 14px #ffc21a) drop-shadow(0 0 7px #ffe27a)", off = "drop-shadow(0 0 0 rgba(255,194,26,0)) drop-shadow(0 0 0 rgba(255,226,122,0))"; ripple(f.hx, f.hy);
+      var on = "drop-shadow(0 0 14px #ffc21a) drop-shadow(0 0 7px #ffe27a)", off = "drop-shadow(0 0 0 rgba(255,194,26,0)) drop-shadow(0 0 0 rgba(255,226,122,0))"; 
+      if (hints % 2) {                       /* 第二次提示：食物飛到嘴邊再回來 */
+        var m = mouth(), d = "translate(" + (m.x - f.hx) + "px," + (m.y - f.hy) + "px)";
+        G.hintAnim = anim(f.el, [{ transform: "none" }, { transform: d, offset: .45 }, { transform: d, offset: .65 }, { transform: "none" }], 2000); return;
+      }
+      ripple(f.hx, f.hy);                    /* 第一次提示：原地發光 */
       G.hintAnim = anim(f.el, [{ transform: "none", filter: off }, { transform: "scale(1.18)", filter: on }, { transform: "none", filter: on }, { transform: "scale(1.18)", filter: on }, { transform: "none", filter: off }], 1700);
     }
   };
@@ -634,7 +639,7 @@
   }
 
   /* ---------- 流程 ---------- */
-  function touched() { lastTouch = Date.now(); }
+  function touched() { lastTouch = Date.now(); hints = 0; }
   function startMode(m) {
     mode = m; round = 0; misses = 0; recent = []; G = null; document.body.classList.remove("picking"); $("party").classList.remove("show"); $("bg").src = DATA.bg[m];
     [].forEach.call($("stars").children, function (s) { s.classList.remove("got"); });
@@ -735,7 +740,7 @@
   /* 太久沒動：輕輕提示 */
   function idle() {
     later(1000, function () {
-      if (!busy && Date.now() - lastTouch > 6000) { MODES[mode].hint(); lastTouch = Date.now() - 2000; }
+      if (!busy && Date.now() - lastTouch > 6000) { MODES[mode].hint(); hints++; lastTouch = Date.now() - 2000; }
       idle();
     });
   }
