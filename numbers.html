@@ -561,8 +561,8 @@
     },
     hint: function () {
       var f = G.foods.filter(function (f) { return !f.done && f.held === undefined && f.key === G.key; })[0]; if (!f) return;
-      var m = mouth(), d = "translate(" + (m.x - f.hx) + "px," + (m.y - f.hy) + "px)";
-      G.hintAnim = anim(f.el, [{ transform: "none" }, { transform: d, offset: .45 }, { transform: d, offset: .65 }, { transform: "none" }], 2000);
+      var on = "drop-shadow(0 0 14px #ffc21a) drop-shadow(0 0 7px #ffe27a)", off = "drop-shadow(0 0 0 rgba(255,194,26,0)) drop-shadow(0 0 0 rgba(255,226,122,0))"; ripple(f.hx, f.hy);
+      G.hintAnim = anim(f.el, [{ transform: "none", filter: off }, { transform: "scale(1.18)", filter: on }, { transform: "none", filter: on }, { transform: "scale(1.18)", filter: on }, { transform: "none", filter: off }], 1700);
     }
   };
   function mouth() { return { x: G.px + G.P.mouth[0] * G.S, y: G.py + G.P.mouth[1] * G.S }; }
@@ -570,7 +570,7 @@
   function goHome(f) { f.x = f.hx; f.y = f.hy; drawFood(f); }
   function gap(f) { var m = mouth(); return Math.hypot(f.x - m.x, f.y - m.y) / G.S; }
   function makeFood(key, i) {
-    var el = div("thing food", stage), f = { el: el, key: key, taps: 0 }; el.appendChild(img(pic(key))); popIn(el, 400 + i * 70);
+    var el = div("thing food", stage), f = { el: el, key: key }; el.appendChild(img(pic(key))); popIn(el, 400 + i * 70);
     el.addEventListener("pointerdown", function (e) {
       e.preventDefault(); wake(); touched(); if (busy || f.done || f.held !== undefined) return;
       if (G.hintAnim) G.hintAnim.cancel();
@@ -586,9 +586,9 @@
     ["pointerup", "pointercancel"].forEach(function (n) { el.addEventListener(n, function (e) {
       if (f.held !== e.pointerId) return;
       f.held = undefined; el.classList.remove("held"); if (f.done) return;
-      if (f.moved < 14) f.taps++;
-      if (!busy && !f.refused && (gap(f) < .36 || f.taps >= 3)) { f.taps = 0; offer(f); }
-      if (!f.done) { el.classList.add("back"); goHome(f); if (f.moved < 14) wiggle(el.firstChild, 10); }
+      var tap = e.type === "pointerup" && f.moved < 14;
+      if (!busy && !f.refused && (tap || gap(f) < .36)) offer(f);      /* 點一下就餵 */
+      if (!f.done) { el.classList.add("back"); goHome(f); if (tap) wiggle(el.firstChild, 10); }
     }); });
     return f;
   }
