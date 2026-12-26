@@ -305,6 +305,7 @@
     var tubBottom = LIP + .95 * DATA.tub.ratio * (1 - DATA.tub.lip), extra = wide ? 0 : S * .12;
     var free = h - top - 10 - S * (tubBottom - .25) - extra;
     origin.y = top + Math.max(0, free) * .55 - S * .25;
+    if (phase === "feed" && wide && h <= 480) origin.y = Math.max(origin.y, h - 10 - S);      /* 手機橫放、澡盆收走後往下站，頭才不會被進度列蓋住 */
     origin.x = w * (phase === "feed" && wide ? .33 : .5) - S / 2;
     pet.style.width = pet.style.height = S + "px";
     pet.style.left = origin.x + "px"; pet.style.top = origin.y + "px";
@@ -478,8 +479,8 @@
     var c = screen(.5, .6); burst(c.x, c.y, 18, S * .7); splash(8);
     tone(300, 1300, 0, .2, .18); tune([784, 1047, 1319], .1, .12); voice(key, .45);
     later(1300, function () {
-      var old = origin.x; layout(); var shift = old - origin.x;
-      if (shift) anim(body, [{ transform: "translateX(" + shift + "px)" }, { transform: "none" }], 500);
+      var old = origin.x, oldY = origin.y; layout(); var shift = old - origin.x;
+      if (shift) anim(body, [{ transform: "translate(" + shift + "px," + (oldY - origin.y) + "px)" }, { transform: "none" }], 500);
       buildFoods(); busy = false; lastTouch = Date.now();
     });
   }
@@ -745,7 +746,7 @@
   #go-home svg { width: 44px; height: 44px; }
   /* 各遊戲讓出左上角 */
   body[data-game="bubbles"] #topbar { padding-left: calc(98px + env(safe-area-inset-left, 0px)); padding-right: calc(14px + env(safe-area-inset-right, 0px)); }
-  body[data-game="peekaboo"] #topbar { top: env(safe-area-inset-top, 0px); padding-left: calc(14px + env(safe-area-inset-left, 0px)); padding-right: calc(14px + env(safe-area-inset-right, 0px)); }
+  body[data-game="care"] #topbar, body[data-game="peekaboo"] #topbar { top: env(safe-area-inset-top, 0px); padding-left: calc(14px + env(safe-area-inset-left, 0px)); padding-right: calc(14px + env(safe-area-inset-right, 0px)); }
   body[data-game="coloring"] .picker-head { padding-left: 84px; min-height: 72px; }
   body[data-game="coloring"] #picker, body[data-game="coloring"] #play {
     padding-left: max(12px, env(safe-area-inset-left, 0px)); padding-right: max(12px, env(safe-area-inset-right, 0px)); }

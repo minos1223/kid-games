@@ -39,13 +39,19 @@
 
 <style>
   body { margin: 0; background: #fff8e8; color: #4a3220; font: 18px/1.7 "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", system-ui, sans-serif; }
-  main { max-width: 640px; margin: 0 auto; padding: 24px 18px 48px; }
+  main { max-width: 640px; margin: 0 auto; padding: 8px 18px calc(48px + env(safe-area-inset-bottom, 0px)); }
   h1 { font-size: 28px; margin: 14px 0 4px; } h2 { font-size: 21px; margin: 0 0 6px; }
   h1.next { margin-top: 30px; }
   section, details { background: #fff; border-radius: 20px; padding: 18px 20px; margin: 16px 0; box-shadow: 0 3px 12px rgba(90,60,20,.1); }
   ol { margin: 0; padding-left: 1.4em; } li { margin: 8px 0; } p { margin: 6px 0; }
   .ico { display: inline-flex; width: 32px; height: 32px; padding: 5px; vertical-align: -9px; border-radius: 9px; background: #e8f3ff; color: #1677e0; }
-  a.back { display: inline-block; background: #ff8c42; color: #fff; font-weight: 900; text-decoration: none; border-radius: 99px; padding: 8px 22px; }
+  /* 固定在最上面，捲到哪都點得到 */
+  header { position: sticky; top: 0; z-index: 10; background: #fff8e8; box-shadow: 0 3px 10px rgba(90,60,20,.14);
+    padding: calc(8px + env(safe-area-inset-top, 0px)) calc(18px + env(safe-area-inset-right, 0px)) 8px calc(18px + env(safe-area-inset-left, 0px)); }
+  a.back { display: flex; align-items: center; justify-content: center; gap: 8px; width: fit-content; min-height: 48px; margin: 0 auto; padding: 4px 28px; border-radius: 99px; background: #ff8c42; color: #fff; font-size: 20px; font-weight: 900; text-decoration: none; }
+  a.back svg { width: 26px; height: 26px; }
+  .warn { margin: 0 0 12px; padding: 12px 14px 12px 52px; position: relative; border: 3px solid #e5484d; border-radius: 14px; background: #ffecec; color: #a3151b; line-height: 1.6; }
+  .warn::before { content: "!"; position: absolute; left: 13px; top: 14px; width: 27px; height: 27px; border-radius: 50%; background: #e5484d; color: #fff; font-weight: 900; line-height: 27px; text-align: center; }
   details { padding: 0; margin: 12px 0; }
   summary { display: flex; align-items: center; gap: 14px; padding: 12px 18px; min-height: 64px; box-sizing: border-box; font-size: 21px; font-weight: 700; cursor: pointer; list-style: none; }
   summary::-webkit-details-marker { display: none; }
@@ -54,24 +60,26 @@
   .in { padding: 0 20px 16px; } .tip { background: #fff3d6; border-radius: 12px; padding: 8px 14px; }
 </style>
 </head>
-<body><main>
-<a class="back" href="./">回到遊戲</a>
+<body>
+<header><a class="back" href="./"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 L22 12 H19 V20.5 H14.5 V14.5 H9.5 V20.5 H5 V12 H2 Z" fill="currentColor" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg>回到遊戲</a></header>
+<main>
 <h1>怎麼玩</h1>
 <p>點開看每個遊戲的玩法。可以先陪孩子玩一次，示範給他看。</p>
 <details name="how"><summary><img src="coloring.svg" alt="">畫圖塗色</summary><div class="in"><ol><li>先點一個顏色，再點圖案，那一塊就會填滿。</li><li>塗錯了可以按「復原」或用「橡皮擦」。</li></ol><p class="tip">換圖後，原本塗的會清掉。想留下作品，先按「存成圖片」。</p></div></details>
 <details name="how"><summary><img src="bubbles.svg" alt="">點泡泡</summary><div class="in"><ol><li>點泡泡就會破，每破一個得一顆星星。</li><li>集滿 20 顆會出現禮物盒，可以一直點，每次都有不同驚喜。</li></ol><p class="tip">過關後，「繼續玩」會接著累積星星，「再玩一次」會從零開始。</p></div></details>
 <details name="how"><summary><img src="peekaboo.webp" alt="">躲貓貓</summary><div class="in"><ol><li>看上面的影子，猜猜是誰躲起來了。</li><li>點會動的東西，把動物找出來，全部找到就換下一關，共三關。</li></ol><p class="tip">可以陪孩子一起說出動物的名字，學牠的叫聲。</p></div></details>
 <details name="how"><summary><img src="care.webp" alt="">照顧小動物</summary><div class="in"><ol><li>點一下髒髒的小動物，牠會進澡盆。</li><li>用海綿擦乾淨，再用蓮蓬頭沖掉泡泡。</li><li>兩根手指放在動物身上往外撐開，毛就會變蓬。</li><li>把食物拖到嘴邊餵牠。</li></ol><p class="tip">兩指撐開比較難，可以由大人幫忙放一根手指。</p></div></details>
-<details name="how"><summary><img src="numbers.webp" alt="">數一數</summary><div class="in"><ol><li><b>連連看：</b>點圖片會劃掉，方便一個一個數。數完再拖一條線，連到一樣多的數字。</li><li><b>數一數：</b>點圖片會出現 1、2、3，數完再點正確的數字。</li><li><b>餵小動物：</b>看上面的數字和食物，把一樣的食物拖到嘴邊，餵到夠為止。</li></ol><p class="tip">數字會依表現自動變大或變小。遊戲不會唸出來，陪孩子一起數出聲音效果最好。</p></div></details>
+<details name="how"><summary><img src="match.webp" alt="">連連看</summary><div class="in"><ol><li>第一題是找出一樣的圖，之後是把圖片連到一樣多的數字。</li><li>點圖片會劃掉，方便一個一個數。</li><li>數完再點正確的數字，就會連起來；用手指拖一條線也可以。</li></ol><p class="tip">不會數也沒關係，數字下面有一樣多的圓點，可以陪孩子一個一個對。</p></div></details>
+<details name="how"><summary><img src="numbers.webp" alt="">數一數</summary><div class="in"><ol><li><b>數一數：</b>把東西一個一個點完，會出現 1、2、3；全部點完，才會跑出三個大數字讓孩子選。</li><li>選錯會再數一次；第二次選錯，正確的數字會發光。</li><li><b>餵小動物：</b>看上面的數字和食物，把一樣的食物拖到嘴邊，餵到夠為止。</li></ol><p class="tip">數字會依表現自動變大或變小。遊戲不會唸出來，陪孩子一起數出聲音效果最好。</p></div></details>
 <details name="how"><summary><img src="write.webp" alt="">寫數字</summary><div class="in"><ol><li>選一個數字，蠟筆會先照筆順寫一次給孩子看。</li><li>從綠色圓點開始，跟著箭頭寫。圓點上的 1、2 是第幾筆。</li><li>沒從圓點開始，或方向相反，就寫不出顏色。</li><li>寫完會跑出一樣多的食物，再換下一個數字。</li></ol><p class="tip">寫到一半放手沒關係，從綠色圓點停的地方接著寫。4、5、7 是兩筆，想再看一次就按「看筆順」。</p></div></details>
 <h1 class="next">手機設定</h1>
-<details name="set"><summary>加到主畫面：iPhone、iPad</summary><div class="in"><ol>
+<details name="set"><summary>加到主畫面：iPhone、iPad</summary><div class="in"><p class="warn"><b>請先回到遊戲首頁再加入主畫面，</b>不要在這個說明頁加入，不然圖示會開到說明頁。</p><ol>
   <li>用 <b>Safari</b> 打開這個網頁。如果是從 LINE 點開的，請先改用 Safari 開啟。</li>
   <li>點「分享」<span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V3M8 7l4-4 4 4M7 10H5v11h14V10h-2"/></svg></span>。找不到的話，先點網址列旁的「⋯」。</li>
   <li>往下找到「加入主畫面」<span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="3" width="18" height="18" rx="4"/><path d="M12 8v8M8 12h8"/></svg></span>，再點「加入」。</li>
   <li>出門前，先在有網路時<b>從主畫面的圖示打開一次</b>，等幾秒鐘。</li>
 </ol></div></details>
-<details name="set"><summary>加到主畫面：安卓</summary><div class="in"><ol>
+<details name="set"><summary>加到主畫面：安卓</summary><div class="in"><p class="warn"><b>請先回到遊戲首頁再加入主畫面，</b>不要在這個說明頁加入，不然圖示會開到說明頁。</p><ol>
   <li>用 <b>Chrome</b> 打開這個網頁。</li>
   <li>點右上角「⋮」，選「加到主畫面」或「安裝應用程式」。</li>
   <li>出門前，先在有網路時從圖示打開一次，等幾秒鐘。</li>

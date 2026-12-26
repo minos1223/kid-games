@@ -457,6 +457,9 @@
   }
 
   /* ---------- 版面 ---------- */
+  /* 手機橫放時，左右避開瀏海 */
+  var edge = document.createElement("div"); edge.style.cssText = "position:fixed;visibility:hidden;pointer-events:none;padding:0 env(safe-area-inset-right,0px) 0 env(safe-area-inset-left,0px)"; document.body.appendChild(edge);
+  function notch() { var c = getComputedStyle(edge); return Math.max(parseFloat(c.paddingLeft) || 0, parseFloat(c.paddingRight) || 0); }
   function view() {
     var w = scene.clientWidth, h = scene.clientHeight, top = h <= 480 ? 66 : w <= 560 ? 78 : 96, wide = w > h * 1.05, pad = h <= 480 ? 8 : 16;
     top += parseFloat(getComputedStyle($("topbar")).top) || 0;
@@ -480,7 +483,7 @@
     box($("paper"), v.paper); box(svg, { x: origin.x, y: origin.y, w: 100 * scale, h: 140 * scale }); box($("shelf"), v.shelf);
     var cw = 24 * scale; crayon.style.width = cw + "px"; crayon.style.height = cw * 326 / 120 + "px";
     $("demo").style.left = v.shelf.x + v.shelf.w / 2 + "px"; $("demo").style.top = v.shelf.y + v.shelf.h / 2 + "px";
-    for (c = 2; c <= 5; c++) { s = Math.min((v.w - 20) / c, (v.h - v.top - 12) / Math.ceil(10 / c)); if (s > best.s) best = { s: s, c: c, r: Math.ceil(10 / c) }; }
+    for (c = 2; c <= 5; c++) { s = Math.min((v.w - Math.max(20, notch() * 2)) / c, (v.h - v.top - 12) / Math.ceil(10 / c)); if (s > best.s) best = { s: s, c: c, r: Math.ceil(10 / c) }; }
     s = Math.min(best.s, 230);
     [].forEach.call(tiles, function (el, i) {
       var row = Math.floor(i / best.c), k = Math.min(best.c, 10 - row * best.c), z = s * .88;
